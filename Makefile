@@ -1,7 +1,9 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -Werror -g -MMD -MP
+CFLAGS = -Wall -Wextra -Werror -g -MMD -MP -Iinclude
 TARGET = enseash
-SRCS = $(wildcard *.c)
+
+SRC_DIR = src
+SRCS = $(wildcard $(SRC_DIR)/*.c)
 OBJS = $(SRCS:.c=.o)
 DEPS = $(OBJS:.o=.d)
 
