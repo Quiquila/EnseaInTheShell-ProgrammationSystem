@@ -1,0 +1,4 @@
+# Fichiers compilés et exécutables
+*.o
+*.out
+enseash
