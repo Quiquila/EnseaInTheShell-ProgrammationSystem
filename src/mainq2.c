@@ -6,11 +6,18 @@
 #include <sys/wait.h>
 #include <sys/types.h>
 
-//return 0; for the main
-#define EXIT_SUCCESS 0
-
 /* Buffer size*/
 #define BUFFER_SIZE 128
+
+//Shell constants
+#define CONTINUE_SHELL 1
+#define STOP_SHELL 0
+
+/*Erro constants */
+#define READ_ERROR -1
+#define FORK_ERROR -1
+#define CHILD_PID 0
+#define EXIT_SUCCESS 0
 
 /* Numeric formatting constants */
 #define DECIMAL_BASE 10
@@ -25,7 +32,80 @@
 #define EXIT_CMD "exit"
 
 #define FORTUNE_CMD "fortune"
+#define FORTUNE_MSG "Today is what happened to yesterday.\n"
+#define ERR_CMD_MSG "Command not found\n"
+#define ERR_FORK_MSG "Fork failed\n"
+#define HOUR_MSG "hour\n"
 
+
+
+
+//writes a message in the terminal
+void writeMessageTerminal(const char *message) {
+    write(STDOUT_FILENO, message, strnlen(message, BUFFER_SIZE));
+}
+
+/* Reads user command input and return a string */
+ssize_t readCommand(char *buffer, size_t max_size) {
+    ssize_t bytes_read = read(STDIN_FILENO, buffer, max_size - 1);
+
+    if (bytes_read <= 0) {
+        return bytes_read;
+    }
+
+    buffer[bytes_read] = '\0';
+    if (buffer[bytes_read - 1] == '\n') {
+        buffer[bytes_read - 1] = '\0';
+    }
+
+    return bytes_read;
+}
+
+void writeFortuneCommad(char* buffer, int bufferSize){
+    if (strncmp(buffer, FORTUNE_CMD, BUFFER_SIZE) == 0) {
+            writeMessageTerminal(FORTUNE_CMD);
+            
+        }
+}
+
+/* Forks a child process to execute a simple command without arguments */
+void executeCommand(const char *command) {
+    pid_t pid = fork();
+
+    if (pid == FORK_ERROR) {
+        writeMessageTerminal(ERR_FORK_MSG);
+    } else if (pid == CHILD_PID) {
+        execlp(command, command, (char *)NULL);
+        writeMessageTerminal(ERR_CMD_MSG);
+        exit(EXIT_FAILURE);
+    } else {
+        wait(NULL);
+    }
+}
+
+//Execution of commands
+int handleCommand(const char *command) {
+    //if enter input
+    if (strnlen(command, BUFFER_SIZE) == 0) {
+        return CONTINUE_SHELL;
+    }
+
+    // if 'exit' input
+    if (strncmp(command, EXIT_CMD, BUFFER_SIZE) == 0) {
+        writeMessageTerminal(BYE_MSG);
+        return STOP_SHELL;
+    }
+
+   // if 'fortune' input
+    if (strncmp(command, FORTUNE_CMD, BUFFER_SIZE) == 0) {
+        writeMessageTerminal(FORTUNE_MSG);
+        return CONTINUE_SHELL;
+    }
+
+    /* Otherwise, execute external Linux command  */
+    executeCommand(command);
+    return CONTINUE_SHELL;
+}
 
 
 int main(int argc, char *argv[]) {
@@ -33,34 +113,31 @@ int main(int argc, char *argv[]) {
     ssize_t bytes_read;
 
 
-    // Display welcome and exit message 
-    write(STDOUT_FILENO,WELCOME_MSG, strnlen(WELCOME_MSG, sizeof(WELCOME_MSG)));
-    write(STDOUT_FILENO,EXIT_PROMPT, strnlen(EXIT_PROMPT, sizeof(EXIT_PROMPT)));
+    // Display welcome message and exit prompt
+    writeMessageTerminal(WELCOME_MSG);
+    writeMessageTerminal(EXIT_PROMPT);
+    
 
     while (1){
-        //Dsiplay prompt
-        write(STDOUT_FILENO, PROMPT, strnlen(PROMPT, sizeof(PROMPT)));
-
+        //Display prompt
+        writeMessageTerminal(PROMPT);
         
-        // End of file or read error
-        bytes_read = read(STDIN_FILENO, buffer, BUFFER_SIZE - 1);
-        if (bytes_read <= 0) { 
-            write(STDOUT_FILENO, "\n", 1);
-            break;
-        }
-
-        // \0 terminates the string and remove '\n'
-        buffer[bytes_read] = '\0';
-        if (buffer[bytes_read - 1] == '\n') {
-            buffer[bytes_read - 1] = '\0';
-        }
+        //Has a steady terminal
+        bytes_read = readCommand(buffer, BUFFER_SIZE);
         
 
         // If user input is exit
         if (strcmp(buffer, EXIT_CMD) == 0) {
-            write(STDOUT_FILENO, BYE_MSG, strnlen(BYE_MSG, sizeof(BYE_MSG)));
+            writeMessageTerminal(BYE_MSG);
             break;
         }
+        
+        
+        
+        if (handleCommand(buffer) == STOP_SHELL) {
+            break;
+        }
+    
     }
 
     return (EXIT_SUCCESS);
