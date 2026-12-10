@@ -28,6 +28,22 @@ void writeMessageTerminal(const char *message) {
     write(STDOUT_FILENO, message, strnlen(message, BUFFER_SIZE));
 }
 
+/* Reads user command input and return a string */
+ssize_t readCommand(char *buffer, size_t max_size) {
+    ssize_t bytes_read = read(STDIN_FILENO, buffer, max_size - 1);
+
+    if (bytes_read <= 0) {
+        return bytes_read;
+    }
+
+    buffer[bytes_read] = '\0';
+    if (buffer[bytes_read - 1] == '\n') {
+        buffer[bytes_read - 1] = '\0';
+    }
+
+    return bytes_read;
+}
+
 int main(int argc, char *argv[]) {
     char buffer[BUFFER_SIZE];
     ssize_t bytes_read;
@@ -44,18 +60,8 @@ int main(int argc, char *argv[]) {
         
         writeMessageTerminal(PROMPT);
         
-        // End of file or read error
-        bytes_read = read(STDIN_FILENO, buffer, BUFFER_SIZE - 1);
-        if (bytes_read <= 0) { 
-            writeMessageTerminal(NEWLINE_STR);
-            break;
-        }
-
-        // \0 terminates the string and remove '\n'
-        buffer[bytes_read] = '\0';
-        if (buffer[bytes_read - 1] == '\n') {
-            buffer[bytes_read - 1] = '\0';
-        }
+        //Has a steady terminal
+        bytes_read = readCommand(buffer, BUFFER_SIZE);
         
 
         // If user input is exit
