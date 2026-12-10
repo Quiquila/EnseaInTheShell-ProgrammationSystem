@@ -65,7 +65,7 @@ int main(int argc, char *argv[]) {
         
 
         // If user input is exit
-        if (strcmp(buffer, EXIT_CMD) == 0) {
+        if (strncmp(buffer, EXIT_CMD,BUFFER_SIZE) == 0) {
             writeMessageTerminal(BYE_MSG);
             break;
         }
