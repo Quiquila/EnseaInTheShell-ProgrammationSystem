@@ -23,6 +23,7 @@
 
 #define EXIT_SUCCESS 0
 
+//writes a message in the terminal
 void writeMessageTerminal(const char *message) {
     write(STDOUT_FILENO, message, strnlen(message, BUFFER_SIZE));
 }
@@ -32,7 +33,7 @@ int main(int argc, char *argv[]) {
     ssize_t bytes_read;
 
 
-    // Display welcome message and exit prompt
+    // Displays welcome message and exit prompt
     writeMessageTerminal(WELCOME_MSG);
     
     writeMessageTerminal(EXIT_PROMPT);
