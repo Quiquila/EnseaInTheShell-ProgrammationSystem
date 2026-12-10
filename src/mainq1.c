@@ -6,14 +6,14 @@
 #include <sys/wait.h>
 #include <sys/types.h>
 
-/* Buffer size*/
+// Buffer size
 #define BUFFER_SIZE 128
 
-/* Numeric formatting constants */
+// Numeric formatting constants 
 #define DECIMAL_BASE 10
 #define ASCII_ZERO '0'
 
-/* Shell messages and prompt components */
+// Shell messages and prompt components 
 #define PROMPT "enseash % "
 #define WELCOME_MSG "Bienvenue dans le Shell ENSEA\n"
 #define EXIT_PROMPT "Pour quitter, tapez 'exit'\n"
@@ -28,7 +28,7 @@ void writeMessageTerminal(const char *message) {
     write(STDOUT_FILENO, message, strnlen(message, BUFFER_SIZE));
 }
 
-/* Reads user command input and return a string */
+// Reads user command input and return a string 
 ssize_t readCommand(char *buffer, size_t max_size) {
     ssize_t bytes_read = read(STDIN_FILENO, buffer, max_size - 1);
 
