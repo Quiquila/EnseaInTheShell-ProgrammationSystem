@@ -29,7 +29,7 @@ int main(int argc, char *argv[]) {
     ssize_t bytes_read;
 
 
-    // Display welcome message and exit prompt
+    // Display welcome and exit message 
     write(STDOUT_FILENO,WELCOME_MSG, strnlen(WELCOME_MSG, sizeof(WELCOME_MSG)));
     write(STDOUT_FILENO,EXIT_PROMPT, strnlen(EXIT_PROMPT, sizeof(EXIT_PROMPT)));
 
