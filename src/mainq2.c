@@ -6,24 +6,24 @@
 #include <sys/wait.h>
 #include <sys/types.h>
 
-/* Buffer size*/
+// Buffer size
 #define BUFFER_SIZE 128
 
 //Shell constants
 #define CONTINUE_SHELL 1
 #define STOP_SHELL 0
 
-/*Erro constants */
+//Erro constants 
 #define READ_ERROR -1
 #define FORK_ERROR -1
 #define CHILD_PID 0
 #define EXIT_SUCCESS 0
 
-/* Numeric formatting constants */
+// Numeric formatting constants 
 #define DECIMAL_BASE 10
 #define ASCII_ZERO '0'
 
-/* Shell messages and prompt components */
+// Shell messages and prompt components 
 #define PROMPT "enseash % "
 #define WELCOME_MSG "Bienvenue dans le Shell ENSEA\n"
 #define EXIT_PROMPT "Pour quitter, tapez 'exit'\n"
@@ -45,7 +45,7 @@ void writeMessageTerminal(const char *message) {
     write(STDOUT_FILENO, message, strnlen(message, BUFFER_SIZE));
 }
 
-/* Reads user command input and return a string */
+// Reads user command input and return a string 
 ssize_t readCommand(char *buffer, size_t max_size) {
     ssize_t bytes_read = read(STDIN_FILENO, buffer, max_size - 1);
 
@@ -68,7 +68,7 @@ void writeFortuneCommad(char* buffer, int bufferSize){
         }
 }
 
-/* Forks a child process to execute a simple command without arguments */
+// Forks a child process to execute a simple command without arguments 
 void executeCommand(const char *command) {
     pid_t pid = fork();
 
@@ -102,7 +102,7 @@ int handleCommand(const char *command) {
         return CONTINUE_SHELL;
     }
 
-    /* Otherwise, execute external Linux command  */
+    // Otherwise, execute external Linux command  
     executeCommand(command);
     return CONTINUE_SHELL;
 }
@@ -133,7 +133,7 @@ int main(int argc, char *argv[]) {
         }
         
         
-        
+        //exit of the shell is 'exit' command 
         if (handleCommand(buffer) == STOP_SHELL) {
             break;
         }
