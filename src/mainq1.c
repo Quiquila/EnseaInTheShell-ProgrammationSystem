@@ -23,25 +23,30 @@
 
 #define EXIT_SUCCESS 0
 
+void writeMessageTerminal(const char *message) {
+    write(STDOUT_FILENO, message, strnlen(message, BUFFER_SIZE));
+}
 
 int main(int argc, char *argv[]) {
     char buffer[BUFFER_SIZE];
     ssize_t bytes_read;
 
 
-    // Display welcome and exit message 
-    write(STDOUT_FILENO,WELCOME_MSG, strnlen(WELCOME_MSG, sizeof(WELCOME_MSG)));
-    write(STDOUT_FILENO,EXIT_PROMPT, strnlen(EXIT_PROMPT, sizeof(EXIT_PROMPT)));
+    // Display welcome message and exit prompt
+    writeMessageTerminal(WELCOME_MSG);
+    
+    writeMessageTerminal(EXIT_PROMPT);
+    
 
     while (1){
         //Dsiplay prompt
-        write(STDOUT_FILENO, PROMPT, strnlen(PROMPT, sizeof(PROMPT)));
-
+        
+        writeMessageTerminal(PROMPT);
         
         // End of file or read error
         bytes_read = read(STDIN_FILENO, buffer, BUFFER_SIZE - 1);
         if (bytes_read <= 0) { 
-            write(STDOUT_FILENO, "\n", 1);
+            writeMessageTerminal(NEWLINE_STR);
             break;
         }
 
@@ -54,7 +59,7 @@ int main(int argc, char *argv[]) {
 
         // If user input is exit
         if (strcmp(buffer, EXIT_CMD) == 0) {
-            write(STDOUT_FILENO, BYE_MSG, strnlen(BYE_MSG, sizeof(BYE_MSG)));
+            writeMessageTerminal(BYE_MSG);
             break;
         }
     }
