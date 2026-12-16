@@ -23,6 +23,10 @@
 #define DECIMAL_BASE 10
 #define ASCII_ZERO '0'
 
+// Time constant for 'enter' command
+#define TIME_BUF_SIZE 128
+#define TIME_FORMAT "%a %b %d %H:%M:%S %Z\n"
+
 // Shell messages and prompt components 
 #define PROMPT "enseash % "
 #define WELCOME_MSG "Bienvenue dans le Shell ENSEA\n"
@@ -40,7 +44,7 @@
 
 
 
-//writes a message in the terminal
+//Writes a message in the terminal
 void writeMessageTerminal(const char *message) {
     write(STDOUT_FILENO, message, strnlen(message, BUFFER_SIZE));
 }
@@ -61,11 +65,29 @@ ssize_t readCommand(char *buffer, size_t max_size) {
     return bytes_read;
 }
 
+//Fortune command
 void writeFortuneCommad(char* buffer, int bufferSize){
     if (strncmp(buffer, FORTUNE_CMD, BUFFER_SIZE) == 0) {
             writeMessageTerminal(FORTUNE_CMD);
             
         }
+}
+
+// Displays day, date, and timezone on an empty command
+static void writeCurrentDateTime() {
+    time_t now = time(NULL);
+    struct tm local_tm;
+    char time_buf[TIME_BUF_SIZE];
+
+    if (now == (time_t)-1) {
+        return;
+    }
+    if (localtime_r(&now, &local_tm) == NULL) {
+        return;
+    }
+    if (strftime(time_buf, TIME_BUF_SIZE, TIME_FORMAT, &local_tm) > 0) {
+        writeMessageTerminal(time_buf);
+    }
 }
 
 // Forks a child process to execute a simple command without arguments 
@@ -87,6 +109,7 @@ void executeCommand(const char *command) {
 int handleCommand(const char *command) {
     //if enter input
     if (strnlen(command, BUFFER_SIZE) == 0) {
+        writeCurrentDateTime();
         return CONTINUE_SHELL;
     }
 
@@ -124,20 +147,14 @@ int main(int argc, char *argv[]) {
         
         //Has a steady terminal
         bytes_read = readCommand(buffer, BUFFER_SIZE);
-        
 
-        // If user input is exit
-        if (strcmp(buffer, EXIT_CMD) == 0) {
-            writeMessageTerminal(BYE_MSG);
-            break;
-        }
-        
-        
         //exit of the shell is 'exit' command 
         if (handleCommand(buffer) == STOP_SHELL) {
             break;
         }
-    
+        
+
+        
     }
 
     return (EXIT_SUCCESS);
