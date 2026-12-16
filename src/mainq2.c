@@ -79,12 +79,16 @@ static void writeCurrentDateTime() {
     struct tm local_tm;
     char time_buf[TIME_BUF_SIZE];
 
+    //test of time() function
     if (now == (time_t)-1) {
         return;
     }
+    //Timestamp converses to tm struct
     if (localtime_r(&now, &local_tm) == NULL) {
         return;
     }
+
+    //Converses to pratical reading string
     if (strftime(time_buf, TIME_BUF_SIZE, TIME_FORMAT, &local_tm) > 0) {
         writeMessageTerminal(time_buf);
     }
