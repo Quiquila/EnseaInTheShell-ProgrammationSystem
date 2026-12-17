@@ -27,27 +27,37 @@
 #define TIME_BUF_SIZE 128
 #define TIME_FORMAT "%a %b %d %H:%M:%S %Z\n"
 
-// Shell messages and prompt components 
+// ===Shell messages and prompt components===
+//Welcome
 #define PROMPT "enseash % "
 #define WELCOME_MSG "Bienvenue dans le Shell ENSEA\n"
 #define EXIT_PROMPT "Pour quitter, tapez 'exit'\n"
+
+//Exit
 #define BYE_MSG "Bye bye...\n"
 #define NEWLINE_STR "\n"
 #define EXIT_CMD "exit"
 //#define CTRL_D_CMD "^D"
 
-#define FORTUNE_CMD "fortune"
-#define FORTUNE_MSG "Today is what happened to yesterday.\n"
+//Fork failed
 #define ERR_CMD_MSG "Command not found\n"
 #define ERR_FORK_MSG "Fork failed\n"
-#define HOUR_MSG "hour\n"
-#define RETURN_CODE_SUCCESS_MSG "[exit:0]\n"
 
+//Fortune
+#define FORTUNE_CMD "fortune"
+#define FORTUNE_MSG "Today is what happened to yesterday.\n"
+
+
+#define RETURN_CODE_SUCCESS_MSG "[exit:0]\n"
+// Status messages for external commands
+#define EXIT_MSG_START "[exit:"
+#define SIGN_MSG_START "[sign:"
+#define STATUS_MSG_END "]\n"
 
 
 /*Writes a message in the terminal
 input : 
-    const char*, message to send
+    const char*, the message
 */
 void writeMessageTerminal(const char *message) {
     write(STDOUT_FILENO, message, strnlen(message, BUFFER_SIZE));
@@ -75,9 +85,6 @@ ssize_t readCommand(char *buffer, size_t max_size) {
     return bytes_read;
 }
 
-/*
-
-*/
 /*Fortune command
 inputs  : 
     char*, buffer storing shell input
@@ -118,24 +125,70 @@ void writeCurrentDateTime() {
     }
 }
 
-// Forks a child process to execute a simple command without arguments 
-void executeCommand(const char *command) {
+
+/* Writes a positive integer in terminal
+input : 
+    int, number to write
+return: 
+    void
+*/
+void writeUInt( int number) {
+    char digit;
+
+    if (number >= DECIMAL_BASE) {
+        writeUInt(number / DECIMAL_BASE);
+    }
+    digit = (char)((number % DECIMAL_BASE) + ASCII_ZERO);
+    write(STDOUT_FILENO, &digit, sizeof(digit));
+}
+
+/* Displays child exit code or terminating signal
+input : 
+    int, number to write
+return: 
+    void
+*/
+void writeChildTermination(int status) {
+    if (WIFEXITED(status)) {
+        writeMessageTerminal(EXIT_MSG_START);
+        writeUInt(WEXITSTATUS(status));
+        writeMessageTerminal(STATUS_MSG_END);
+    } else if (WIFSIGNALED(status)) {
+        writeMessageTerminal(SIGN_MSG_START);
+        writeUInt(WTERMSIG(status));
+        writeMessageTerminal(STATUS_MSG_END);
+    }
+}
+
+/* Executes linux command with fork
+input : 
+    const char*, linux command
+return: 
+    void
+*/ 
+void executeExternalCommand(const char *command) {
     pid_t pid = fork();
     int status;
 
+    //Cloning process failed
     if (pid == FORK_ERROR) {
         writeMessageTerminal(ERR_FORK_MSG);
-    } else if (pid == CHILD_PID) {
+    } 
+    //Cloning process succeeded
+    else if (pid == CHILD_PID) {
         execlp(command, command, (char *)NULL);
+        //writes error command message if execlp did not succeed k
         writeMessageTerminal(ERR_CMD_MSG);
         exit(EXIT_FAILURE);
     } else {
-        wait(&status);
+        if (wait(&status) != READ_ERROR) {
+            writeChildTermination(status);
+        }
     }
 }
 
 //
-/*Execution of commands
+/*Printing command message
 inputs  : 
    const char*, command input
 return : 
@@ -165,13 +218,12 @@ int handleCommand(const char *command) {
     }
 
     // Otherwise, execute external Linux command  
-    executeCommand(command);
+    executeExternalCommand(command);
     //writeMessageTerminal(RETURN_CODE_SUCCESS_MSG);
     return CONTINUE_SHELL;
 
-    
-}
 
+}
 
 int main(int argc, char *argv[]) {
     char buffer[BUFFER_SIZE];
