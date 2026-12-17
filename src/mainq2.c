@@ -88,7 +88,7 @@ static void writeCurrentDateTime() {
         return;
     }
 
-    //Converses to pratical reading string
+    //Converses to pratical reading stringcd
     if (strftime(time_buf, TIME_BUF_SIZE, TIME_FORMAT, &local_tm) > 0) {
         writeMessageTerminal(time_buf);
     }
