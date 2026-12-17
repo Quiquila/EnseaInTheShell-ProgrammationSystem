@@ -19,36 +19,44 @@
 #define CHILD_PID 0
 #define EXIT_SUCCESS 0
 
-// Numeric formatting constants 
-#define DECIMAL_BASE 10
-#define ASCII_ZERO '0'
-
 // Time constant for 'enter' command
 #define TIME_BUF_SIZE 128
 #define TIME_FORMAT "%a %b %d %H:%M:%S %Z\n"
 
-// Shell messages and prompt components 
+// ===Shell messages and prompt components===
+//Welcome
 #define PROMPT "enseash % "
 #define WELCOME_MSG "Bienvenue dans le Shell ENSEA\n"
 #define EXIT_PROMPT "Pour quitter, tapez 'exit'\n"
+
+//Exit
 #define BYE_MSG "Bye bye...\n"
-#define NEWLINE_STR "\n"
 #define EXIT_CMD "exit"
 
-#define FORTUNE_CMD "fortune"
-#define FORTUNE_MSG "Today is what happened to yesterday.\n"
+//Fork failed
 #define ERR_CMD_MSG "Command not found\n"
 #define ERR_FORK_MSG "Fork failed\n"
-#define HOUR_MSG "hour\n"
+
+//Fortune
+#define FORTUNE_CMD "fortune"
+#define FORTUNE_MSG "Today is what happened to yesterday.\n"
 
 
-
-//Writes a message in the terminal
+/*Writes a message in the terminal
+input : 
+    const char*, the message
+*/
 void writeMessageTerminal(const char *message) {
     write(STDOUT_FILENO, message, strnlen(message, BUFFER_SIZE));
 }
 
-// Reads user command input and return a string 
+/*Reads user command input 
+inputs  : 
+    char*, buffer storing shell input
+    size_t, buffer size 
+return : 
+    ssize_t, size of bytes read
+*/
 ssize_t readCommand(char *buffer, size_t max_size) {
     ssize_t bytes_read = read(STDIN_FILENO, buffer, max_size - 1);
 
@@ -64,7 +72,13 @@ ssize_t readCommand(char *buffer, size_t max_size) {
     return bytes_read;
 }
 
-//Fortune command
+/*Fortune command
+inputs  : 
+    char*, buffer storing shell input
+    int, buffer size 
+return : 
+    void
+*/
 void writeFortuneCommad(char* buffer, int bufferSize){
     if (strncmp(buffer, FORTUNE_CMD, bufferSize) == 0) {
             writeMessageTerminal(FORTUNE_CMD);
@@ -72,7 +86,12 @@ void writeFortuneCommad(char* buffer, int bufferSize){
         }
 }
 
-// Displays day, date, and timezone on an empty command
+/*Displays day, date, and timezone on an empty command
+inputs  : 
+   void
+return : 
+    void
+*/
 void writeCurrentDateTime() {
     time_t now = time(NULL);
     struct tm local_tm;
@@ -82,12 +101,12 @@ void writeCurrentDateTime() {
     if (now == (time_t)-1) {
         return;
     }
-    //Timestamp converses to tm struct
+    //Timestamp converts to tm struct
     if (localtime_r(&now, &local_tm) == NULL) {
         return;
     }
 
-    //Converses to pratical reading string
+    //Converts to pratical reading string
     if (strftime(time_buf, TIME_BUF_SIZE, TIME_FORMAT, &local_tm) > 0) {
         writeMessageTerminal(time_buf);
     }
@@ -108,7 +127,13 @@ void executeCommand(const char *command) {
     }
 }
 
-//Execution of commands
+/*Execution of commands
+inputs  : 
+   const char*, command input
+return : 
+    int, Shell constants
+    
+*/
 int handleCommand(const char *command) {
     //if enter input
     if (strnlen(command, BUFFER_SIZE) == 0) {
