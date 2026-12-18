@@ -119,7 +119,7 @@ Si le raccourci ```<ctrl>+d``` est exécuté, cette commande envoie ```EndOfFile
 ![restult_ctrl+d](Rapport-TP/figure/q3resultatCtrlD.png)
 
 ### Q.4 Affichange de code de retour(ou du signal) de la commande précédente dans le prompt.
-![Sujet de la question 4](Rapport-TP/figure/q4	sujet.png)
+![Sujet de la question 4](Rapport-TP/figure/q4sujet.png)
 
 L'objectif de cette question est d'afficher dans le prompt suivant la manière dont la commande précédente s'est terminée :
 son code de retour ```([exit:X])``` en cas d'arrêt normal, ou le numéro du signal ```([sign:Y])``` si elle a été interrompue.
