@@ -112,7 +112,7 @@ Ensuite, nous ajoutons une condition dans le ```main()```. Si la fonction ```han
 ![restult_exit](Rapport-TP/figure/q3resultatExit.png)
 
 
-### <ctrl>+d
+### ctrl+d
 Si le raccourci ```<ctrl>+d``` est exécuté, cette commande envoie ```EndOfFile``` (EOF) donc il y n'y pas de d'octets à lire depuis le terminal. 
 ```void readCommand(buffer, BUFFER_SIZE)``` renvoie alors ```NO_STRING_EOF``` qui est ```0```, alors nous quittons le shell.
 <code>
