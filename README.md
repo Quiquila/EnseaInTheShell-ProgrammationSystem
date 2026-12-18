@@ -149,7 +149,7 @@ int handleCommand(const char *command) {
 ### Q.3 Gestion de la sortie avec la commande "exit" ou un <ctrl>+d
 ![Sujet de la question 3](Rapport-TP/figure/q3sujet.png)
 
-Maintenant, nous voulons quitter le shell de deux manières _mis à part ```<ctrl>+c``` qui renvoie un signal d'intérruption au processus en cours d’exécution pour l’arrêter._
+Maintenant, nous voulons quitter le shell de deux manières _mis à part ```<ctrl>+c``` qui renvoie un signal d'interruption au processus en cours d’exécution pour l’arrêter._
 
 ### Commande ```exit```
 D'une part, nous ajoutons une condition dans la fonction ```handleCommand()```
