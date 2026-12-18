@@ -1,1 +1,146 @@
+# Ensea In The Shell-TP ProgrammationSystem
 
+## Introduction
+
+## Réalisation
+### Q.1 Affichage d’un message d’accueil, suivi d’un prompt simple.
+![Sujet de la question 1](Rapport-TP/figures/q1sujet.png)
+
+
+Nous implémentons une fonction ```void writeMessageTerminal(const char *message)``` qui prend une chaîne de caractères constantes,
+généralement définit par une macro et qui est ensuite affichée dans le shell graĉe à la fonction ```write``` de la librarie ```unistd.h```.
+Les macros associées sont les suivantes. 
+```C
+#include <string.h>
+#include <unistd.h>
+// Shell messages and prompt components 
+#define PROMPT "enseash % "
+#define WELCOME_MSG "Bienvenue dans le Shell ENSEA\n"
+#define EXIT_PROMPT "Pour quitter, tapez 'exit'\n"
+
+/*Writes a message in the terminal
+input : 
+    const char*, the message
+*/
+void writeMessageTerminal(const char *message) {
+    write(STDOUT_FILENO, message, strnlen(message, BUFFER_SIZE));
+}
+```
+Si nous voulons éviter que le terminal affiche en boucle le prompt ```enseash%```, une méthode est de lire l'entrée du terminal
+à l'aide de la fonction ```ssize_t readCommand(char *buffer, size_t max_size) ``` prenant en argument un buffer et sa taille et renvoie le nombre d'octects lus. 
+Le choix d'une taille 128 octects donne une capacité assez large pour une commande que nous allons exécuter
+(à l'ordre de quelques groupes de mots) sans pour autant saturer l'espace de la pile de mémoire
+
+```C
+int main(int argc, char *argv[]) {
+    char buffer[BUFFER_SIZE];
+    ssize_t bytes_read;
+
+
+    // Display welcome message and exit prompt
+    writeMessageTerminal(WELCOME_MSG);
+    writeMessageTerminal(EXIT_PROMPT);
+    
+
+    while (1){
+        //Display prompt
+        writeMessageTerminal(PROMPT);
+        
+        //Has a steady terminal
+        bytes_read = readCommand(buffer, BUFFER_SIZE);
+
+        handleCommand(buffer);
+        
+    }
+
+    exit(EXIT_SUCCESS);
+
+}
+```
+Voici un exemple d'affichage.
+
+![Résultat de la question 1](Rapport-TP/figures/q1resultat.png)
+
+### Q.2 Exécution de la commande saisie et retour au prompt (REPL : read–eval–print loop) :
+a) Lecture de la commande saisie,
+b) Exécution d’une commande simple (sans argument),
+c) Retour au prompt enseash % et attente de la commande suivante.
+
+*image q2*
+L'objectif de cette question est d'implémenter nos deux premières commandes:
+- ```fortune``` renvoyant un message dans le terminal.
+- ```<enter>``` renvoyant la date, l'heure ainsi que le fuseau horaire de la machine.
+
+### Commande ```Fortune```
+Pour afficher le message de la commande fortune, avec la fonction ```strncmp()>```, nous faisons une comparaison de chaînes de caractères en imposant une limite maximale de caractères comparés.
+Si la valeur de retour est correcte, le message est affiché dans le terminal avec la fonction ```writeMessageTerminal()```
+
+### Commande ```<enter>```
+De même, la commande ```<enter>``` est implémentée avec une comparaison de la chaine de caractère vide ```""``` de longueur 0.
+
+Notons que nous pouvons aussi utiliser ```strnlen()``` en comparant toute la taille de la commande <enter> étant nulle.
+
+Pour afficher la date, l'heure ainsi que le fuseau horaire de la machine,
+nous faisons appel à la fonction ```writeCurrentDateTime()``` implémentée de la manière suivante: 
+- Nous faisons un test d'erreur que la fonction ```time()``` fonctionne correctement avec une une variable ```now```
+donnant le nombre de secondes écoulées entre le 1er janvier 1970 à 00:00:00 UTC et maintenant.
+- ```now``` est converti en heure locale où la valeure est donnée à local_tm de type struct tm qui découpe ce temps en champs séparés
+(année, mois, jour du mois, jour de la semaine, heure, minute, seconde)
+- Puis on l'affiche dans le terminal grâce à la fonction ```strftime()``` selon le format défini par la macro ```TIME_FORMAT```.
+
+En définitive, les 2 commandes sont regroupés dans la fonction ```int handleCommand(const char *command)``` qui renvoie un entier indiquant le statut du terminal.
+- ```CONTINUE_SHELL``` : le terminal continue de tourner (qui est la valeur par défaut)
+- ```STOP_SHELL``` : le terminal s'arrête (cf Q.3)
+Nous procédons par un disjonction de cas de ces comparaisons de chaînes de caractères.
+
+Dans le main, la fonction ```handleCommand()``` est appelée en prenant le buffer du ```main()``` comme argument.
+Les commandes s'éxécutent correctement.
+
+*image résultat Q2*
+
+
+### Q.3 Gestion de la sortie avec la commande "exit" ou un <ctrl>+d
+*imageQ3*
+Maintenant, nous voulons quitter le shell de deux manières _mis à part ```<ctrl>+c``` qui renvoie un signal d'intérruption au processus en cours d’exécution pour l’arrêter._
+
+### Commande ```exit```
+D'une part, nous ajoutons une condition dans la fonction ```handleCommand()```
+en suivant le même procédé pour la commande ```fortune```.
+Cette fois ci, la valeur de retour est ```STOP_SHELL``` quittant ainsi le shell.
+
+Ensuite, nous ajoutons une condition dans le ```main()```. Si la fonction ```handleCommand()``` renvoie ```STOP_SHELL```, nous sortons du terminal.
+
+### <ctrl>+d
+Si le raccourci ```<ctrl>+d``` est exécuté, cette commande envoie ```EndOfFile``` (EOF) donc il y n'y pas de d'octets à lire depuis le terminal. 
+```void readCommand(buffer, BUFFER_SIZE)``` renvoie alors ```NO_STRING_EOF``` qui est ```0```, alors nous quittons le shell.
+<code>
+<resultats terminal>
+
+### Q.4 Affichange de code de retour(ou du signal) de la commande précédente dans le prompt.
+*imageQ4*
+
+L'objectif de cette question est d'afficher dans le prompt suivant la manière dont la commande précédente s'est terminée :
+son code de retour ```([exit:X])``` en cas d'arrêt normal, ou le numéro du signal ```([sign:Y])``` si elle a été interrompue.
+
+Pour exécuter une commande externe du système, nous implémentons la fonction ```void executeExternalCommand(const char *command, int *status)``` qui exécute la commande et renvoie son statut.
+- le shell crée un processus fils avec ```fork()``` et renvoie le message d'erreur ```FORK_ERROR``` en cas d'échec.
+- dans le processus fils, ```execlp()``` remplace le programme courant par la commande.
+- le processus père suspend son exécution jusqu'à la fin du fils et il récupère l'état de terminaison par ```status```.
+
+Ensuite nous analysons ``status`` à l'aide les macros POSIX de ```sys/wait.h``` tels que :
+	• ```WIFEXITED(status)```:  vérifie si le fils s'est terminé normalement. Il donne le code de retour pour afficher ```[exit:X]```.
+	• ```WIFSIGNALED(status)```: vérifie si le fils a été tué par un signal. Il donne le numéro du signal pour afficher ```[sign:Y]```.
+X et Y sont écris avec la fonction ```void writeUInt(int number)``` qui affiche des entiers dans le terminal.
+
+Enfin, dans le main, on modifie le prompt.
+Il est décomposé en deux macros :
+- ```#define PROMPT_START "enseash "```
+- ```#define PROMPT_END "% "```
+
+En outre, nous initialisons trois variables permettent de mémoriser l'état de la commande précédente : 
+• ```last_status``` : le statut renvoyé par wait() dans handleCommand() puis dans executeExternalCommand().
+• ```is_internal_cmd``` : indique si la commande précédente était une commande interne (```fortune``` ou ```<enter>```). Le prompt affiche par défaut ```[exit:0]```.
+• ```has_previous_cmd``` : initialisé à 0 avant la première saisie pour afficher un prompt simple (enseash % ), puis  il passe à 1 dès qu'une première commande a été exécuté.
+Dans la boucle ```while()```, nous adaptons notre affichage avec la mise à jour de la fonction ```handleCommand()```.
+
+## Conclusion
