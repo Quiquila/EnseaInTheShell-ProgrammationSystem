@@ -118,18 +118,36 @@ Si le raccourci ```<ctrl>+d``` est exécuté, cette commande envoie ```EndOfFile
 <code>
 ![restult_ctrl+d](Rapport-TP/figure/q3resultatCtrlD.png)
 
-### Q.4 Affichange de code de retour(ou du signal) de la commande précédente dans le prompt.
+### Q.4 Affichage de code de retour(ou du signal) de la commande précédente dans le prompt.
 ![Sujet de la question 4](Rapport-TP/figure/q4sujet.png)
 
 L'objectif de cette question est d'afficher dans le prompt suivant la manière dont la commande précédente s'est terminée :
 son code de retour ```([exit:X])``` en cas d'arrêt normal, ou le numéro du signal ```([sign:Y])``` si elle a été interrompue.
 
-Pour exécuter une commande externe du système, nous implémentons la fonction ```void executeExternalCommand(const char *command, int *status)``` qui exécute la commande et renvoie son statut.
+Pour exécuter une commande externe du système, nous implémentons la fonction
+```void executeExternalCommand(const char *command, int *status)``` qui exécute la commande et renvoie son statut.
 - le shell crée un processus fils avec ```fork()``` et renvoie le message d'erreur ```FORK_ERROR``` en cas d'échec.
 - dans le processus fils, ```execlp()``` remplace le programme courant par la commande.
 - le processus père suspend son exécution jusqu'à la fin du fils et il récupère l'état de terminaison par ```status```.
 
-Ensuite nous analysons ``status`` à l'aide les macros POSIX de ```sys/wait.h``` tels que :
+```C
+void executeExternalCommand(const char *command, int *status) {
+    pid_t pid = fork();
+
+    if (pid == FORK_ERROR) {
+        writeMessageTerminal(ERR_FORK_MSG);
+    } else if (pid == CHILD_PID) {
+        execlp(command, command, (char *)NULL);
+        writeMessageTerminal(ERR_CMD_MSG);
+        exit(EXIT_FAILURE);
+    } // Value stored in main variable
+        else {
+        wait(status); 
+    }
+}
+```
+
+Ensuite nous analysons le statuts du signal ou du code grâce à la fonction ```void writeChildTermination(int status)``` qui analyse le statuts du processus fils à l'aide les macros POSIX de ```sys/wait.h``` tels que :
 	• ```WIFEXITED(status)```:  vérifie si le fils s'est terminé normalement. Il donne le code de retour pour afficher ```[exit:X]```.
 	• ```WIFSIGNALED(status)```: vérifie si le fils a été tué par un signal. Il donne le numéro du signal pour afficher ```[sign:Y]```.
 X et Y sont écris avec la fonction ```void writeUInt(int number)``` qui affiche des entiers dans le terminal.
