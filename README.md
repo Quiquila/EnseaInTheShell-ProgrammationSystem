@@ -4,7 +4,7 @@
 
 ## Réalisation
 ### Q.1 Affichage d’un message d’accueil, suivi d’un prompt simple.
-![Sujet de la question 1](Rapport-TP/figures/q1sujet.png)
+![Sujet de la question 1](Rapport-TP/figure/q1sujet.png)
 
 
 Nous implémentons une fonction ```void writeMessageTerminal(const char *message)``` qui prend une chaîne de caractères constantes,
@@ -59,7 +59,7 @@ int main(int argc, char *argv[]) {
 ```
 Voici un exemple d'affichage.
 
-![Résultat de la question 1](Rapport-TP/figures/q1resultat.png)
+![Résultat de la question 1](Rapport-TP/figure/q1resultat.png)
 
 ### Q.2 Exécution de la commande saisie et retour au prompt (REPL : read–eval–print loop) :
 a) Lecture de la commande saisie,
