@@ -65,9 +65,9 @@ Nous avons alors le message d'accueil.
 ![Résultat de la question 1](Rapport-TP/figure/q1resultat.png)
 
 ### Q.2 Exécution de la commande saisie et retour au prompt (REPL : read–eval–print loop) :
-a) Lecture de la commande saisie
-b) Exécution d’une commande simple (sans argument)
-c) Retour au prompt enseash % et attente de la commande suivante
+a) Lecture de la commande saisie  
+b) Exécution d’une commande simple (sans argument)  
+c) Retour au prompt enseash % et attente de la commande suivante  
 
 ![Sujet de la question 2](Rapport-TP/figure/q2sujet.png)
 
