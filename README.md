@@ -91,6 +91,12 @@ donnant le nombre de secondes écoulées entre le 1er janvier 1970 à 00:00:00 U
 - Puis on l'affiche dans le terminal grâce à la fonction ```strftime()``` selon le format défini par la macro ```TIME_FORMAT```.
 
 ```C
+#include <time.h>
+// Time constant for 'enter' command
+#define TIME_BUF_SIZE 128
+#define TIME_FORMAT "%a %b %d %H:%M:%S %Z\n"
+
+
 void writeCurrentDateTime() {
     time_t now = time(NULL);
     struct tm local_tm;
