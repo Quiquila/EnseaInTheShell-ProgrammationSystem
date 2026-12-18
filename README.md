@@ -8,7 +8,7 @@ Dans le cadre du TP de programmation système à l'ENSEA (Ensea in the Shell), l
 ![Sujet de la question 1](Rapport-TP/figure/q1sujet.png)
 
 
-Nous implémentons une fonction ```void writeMessageTerminal(const char *message)``` qui prend une chaîne de caractères constantes,
+Nous implémentons une fonction ```void writeMessageTerminal(const char *message)``` qui prend une chaîne de caractères constante,
 généralement définie par une macro et qui est ensuite affichée dans le shell graĉe à la fonction ```write``` de la librarie ```unistd.h```.
 Les macros associées sont les suivantes. 
 ```C
@@ -18,7 +18,9 @@ Les macros associées sont les suivantes.
 #define PROMPT "enseash % "
 #define WELCOME_MSG "Bienvenue dans le Shell ENSEA\n"
 #define EXIT_PROMPT "Pour quitter, tapez 'exit'\n"
-
+```
+Ainsi nous avons la fonction ```writeMessageTerminal()```C.
+```C
 /*Writes a message in the terminal
 input : 
     const char*, the message
@@ -27,10 +29,10 @@ void writeMessageTerminal(const char *message) {
     write(STDOUT_FILENO, message, strnlen(message, BUFFER_SIZE));
 }
 ```
-Si nous voulons éviter que le terminal affiche en boucle le prompt ```enseash%```, une méthode est de lire l'entrée du terminal
+Concernant le prompt ```enseash%```, nous voulons éviter que le terminal affiche en boucle, une méthode est de lire l'entrée du terminal
 à l'aide de la fonction ```ssize_t readCommand(char *buffer, size_t max_size) ``` prenant en argument un buffer et sa taille et renvoie le nombre d'octets lus. 
 Le choix d'une taille 128 octets donne une capacité assez large pour une commande que nous allons exécuter
-(à l'ordre de quelques groupes de mots) sans pour autant saturer l'espace de la pile de mémoire
+(à l'ordre de quelques groupes de mots) sans pour autant saturer l'espace de la pile de mémoire.
 
 ```C
 int main(int argc, char *argv[]) {
@@ -58,14 +60,14 @@ int main(int argc, char *argv[]) {
 
 }
 ```
-Voici un exemple d'affichage.
+Nous avons alors le message d'accueil.
 
 ![Résultat de la question 1](Rapport-TP/figure/q1resultat.png)
 
 ### Q.2 Exécution de la commande saisie et retour au prompt (REPL : read–eval–print loop) :
-a) Lecture de la commande saisie,
-b) Exécution d’une commande simple (sans argument),
-c) Retour au prompt enseash % et attente de la commande suivante.
+a) Lecture de la commande saisie
+b) Exécution d’une commande simple (sans argument)
+c) Retour au prompt enseash % et attente de la commande suivante
 
 ![Sujet de la question 2](Rapport-TP/figure/q2sujet.png)
 
