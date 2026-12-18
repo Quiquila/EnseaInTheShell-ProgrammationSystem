@@ -1,8 +1,9 @@
 # Ensea In The Shell-TP ProgrammationSystem
 
 ## Introduction
+Dans le cadre du TP de programmation système à l'ENSEA (Ensea in the Shell), l'objectif est de développer un micro-shell en langage C appelé enseash, capable de lancer des commandes et d'afficher des informations sur leur exécution. Ce projet suit plusieurs contraintes techniques : code et commentaires en anglais, utilisation de constantes nommées, interdiction de printf et de system(), et privilégier les fonctions strn... pour manipuler les chaînes de caractères.
 
-## Réalisation
+## Réalisations
 ### Q.1 Affichage d’un message d’accueil, suivi d’un prompt simple.
 ![Sujet de la question 1](Rapport-TP/figure/q1sujet.png)
 
@@ -198,3 +199,8 @@ En outre, nous initialisons trois variables permettent de mémoriser l'état de 
 Dans la boucle ```while()```, nous adaptons notre affichage avec la mise à jour de la fonction ```handleCommand()```.
 
 ## Conclusion
+À l'issue de ce travail, le micro-shell est fonctionnel jusqu'à la question 4. Les fonctionnalités suivantes ont été mises en place étape par étape :
+- Affichage du message d'accueil et du prompt interactif (mainq1.c)
+- Lecture et exécution de commandes simples avec retour au prompt, dont la gestion de la touche <entrée> (affichage de la date et de l'heure) et de fortune (mainq2.c)
+- Sortie du shell avec la commande exit ou le raccourci <Ctrl>+d (mainq3.c)
+- Exécution de commandes externes via fork(), execlp() et wait(), puis affichage du code de retour ([exit:...]) ou du signal de terminaison ([sign:...]) dans le prompt suivant (mainq4.c).
