@@ -28,8 +28,8 @@ void writeMessageTerminal(const char *message) {
 }
 ```
 Si nous voulons éviter que le terminal affiche en boucle le prompt ```enseash%```, une méthode est de lire l'entrée du terminal
-à l'aide de la fonction ```ssize_t readCommand(char *buffer, size_t max_size) ``` prenant en argument un buffer et sa taille et renvoie le nombre d'octects lus. 
-Le choix d'une taille 128 octects donne une capacité assez large pour une commande que nous allons exécuter
+à l'aide de la fonction ```ssize_t readCommand(char *buffer, size_t max_size) ``` prenant en argument un buffer et sa taille et renvoie le nombre d'octets lus. 
+Le choix d'une taille 128 octets donne une capacité assez large pour une commande que nous allons exécuter
 (à l'ordre de quelques groupes de mots) sans pour autant saturer l'espace de la pile de mémoire
 
 ```C
