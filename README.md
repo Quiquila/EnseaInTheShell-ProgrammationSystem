@@ -264,7 +264,7 @@ Il est maintenant décomposé de deux macros :
 - ```#define PROMPT_END "% "```
 
 En outre, nous initialisons trois variables permettent de mémoriser l'état de la commande précédente :  
--```last_status``` : le statut renvoyé par ```wait()``` dans ```handleCommand()``` puis dans ```executeExternalCommand()```.  
+- ```last_status``` : le statut renvoyé par ```wait()``` dans ```handleCommand()``` puis dans ```executeExternalCommand()```.  
 - ```is_internal_cmd``` : indique si la commande précédente était une commande interne (```fortune``` ou ```<enter>```). Le prompt affiche par défaut ```[exit:0]```.  
 - ```has_previous_cmd``` : initialisé à ```0``` avant la première saisie pour afficher un prompt simple (enseash % ), puis  il passe à ```1``` dès qu'une première commande a été exécuté.  
 Dans la boucle ```while()```, nous adaptons notre affichage avec la mise à jour de la fonction ```handleCommand()```.
