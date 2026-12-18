@@ -80,7 +80,7 @@ Si la valeur de retour est correcte, le message est affiché dans le terminal av
 ### Commande ```<enter>```
 De même, la commande ```<enter>``` est implémentée avec une comparaison de la chaine de caractère vide ```""``` de longueur 0.
 
-Notons que nous pouvons aussi utiliser ```strnlen()``` en comparant toute la taille de la commande <enter> étant nulle.
+_Notons que nous pouvons aussi utiliser ```strnlen()``` en comparant toute la taille de la commande <enter> étant nulle._
 
 Pour afficher la date, l'heure ainsi que le fuseau horaire de la machine,
 nous faisons appel à la fonction ```writeCurrentDateTime()``` implémentée de la manière suivante: 
