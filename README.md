@@ -76,11 +76,11 @@ L'objectif de cette question est d'implémenter nos deux premières commandes:
 - ```<enter>``` renvoyant la date, l'heure ainsi que le fuseau horaire de la machine.
 
 ### Commande ```Fortune```
-Pour afficher le message de la commande fortune, avec la fonction ```strncmp()>```, nous faisons une comparaison de chaînes de caractères en imposant une limite maximale de caractères comparés.
-Si la valeur de retour est correcte, le message est affiché dans le terminal avec la fonction ```writeMessageTerminal()```
+Pour afficher le message de la commande fortune, muni de la fonction ```strncmp()```, nous faisons une comparaison de chaînes de caractères en imposant une limite maximale de caractères comparés.
+Si la valeur de retour est correcte, le message est affiché dans le terminal avec la fonction ```writeMessageTerminal()```.
 
 ### Commande ```<enter>```
-De même, la commande ```<enter>``` est implémentée avec une comparaison de la chaine de caractère vide ```""``` de longueur 0.
+De même, la commande ```<enter>``` est implémentée avec une comparaison de la chaine de caractères vide ```""``` de longueur 0.
 
 _Notons que nous pouvons aussi utiliser ```strnlen()``` en comparant toute la taille de la commande <enter> étant nulle._
 
@@ -88,9 +88,9 @@ Pour afficher la date, l'heure ainsi que le fuseau horaire de la machine,
 nous faisons appel à la fonction ```writeCurrentDateTime()``` implémentée de la manière suivante: 
 - Nous faisons un test d'erreur que la fonction ```time()``` fonctionne correctement avec une une variable ```now```
 donnant le nombre de secondes écoulées entre le 1er janvier 1970 à 00:00:00 UTC et maintenant.
-- ```now``` est converti en heure locale où la valeure est donnée à local_tm de type struct tm qui découpe ce temps en champs séparés
-(année, mois, jour du mois, jour de la semaine, heure, minute, seconde)
-- Puis on l'affiche dans le terminal grâce à la fonction ```strftime()``` selon le format défini par la macro ```TIME_FORMAT```.
+- ```now``` est converti en heure locale où la valeur est donnée à ```local_tm``` de type ```struct tm``` qui découpe ce temps en champs séparés
+(année, mois, jour du mois, jour de la semaine, heure, minute, seconde).
+- Puis nous affichons cette valeur dans le terminal grâce à la fonction ```strftime()``` selon le format défini par la macro ```TIME_FORMAT```.
 
 ```C
 #include <time.h>
@@ -122,6 +122,7 @@ void writeCurrentDateTime() {
 En définitive, les 2 commandes sont regroupées dans la fonction ```int handleCommand(const char *command)``` qui renvoie un entier indiquant le statut du terminal.
 - ```CONTINUE_SHELL``` : le terminal continue de tourner (qui est la valeur par défaut)
 - ```STOP_SHELL``` : le terminal s'arrête (cf Q.3)
+  
 Nous procédons par un disjonction de cas de ces comparaisons de chaînes de caractères.
 
 Dans le main, la fonction ```handleCommand()``` est appelée en prenant le buffer du ```main()``` comme argument.
