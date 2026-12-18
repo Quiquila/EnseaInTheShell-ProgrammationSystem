@@ -237,7 +237,7 @@ Ensuite nous analysons le statuts du signal ou du code grâce à la fonction ```
 - `WIFEXITED(status)`:  vérifie si le fils s'est terminé normalement. Il donne le code de retour pour afficher ```[exit:X]```.
 - `WIFSIGNALED(status)`: vérifie si le fils a été tué par un signal.
 		Il donne le numéro du signal pour afficher ```[sign:Y]```.
-X et Y sont écris avec la fonction ```void writeUInt(int number)``` qui affiche des entiers dans le terminal.
+```X et Y``` sont écris avec la fonction ```void writeUInt(int number)``` qui affiche des entiers dans le terminal.
 ```C
 void writeChildTermination(int status) {
     //code return
@@ -266,7 +266,7 @@ Il est maintenant décomposé de deux macros :
 En outre, nous initialisons trois variables permettent de mémoriser l'état de la commande précédente : 
 -```last_status``` : le statut renvoyé par ```wait()``` dans ```handleCommand()``` puis dans ```executeExternalCommand()```.
 - ```is_internal_cmd``` : indique si la commande précédente était une commande interne (```fortune``` ou ```<enter>```). Le prompt affiche par défaut ```[exit:0]```.
-- ```has_previous_cmd``` : initialisé à 0 avant la première saisie pour afficher un prompt simple (enseash % ), puis  il passe à 1 dès qu'une première commande a été exécuté.
+- ```has_previous_cmd``` : initialisé à ```0``` avant la première saisie pour afficher un prompt simple (enseash % ), puis  il passe à ```1``` dès qu'une première commande a été exécuté.
 Dans la boucle ```while()```, nous adaptons notre affichage avec la mise à jour de la fonction ```handleCommand()```.
 
 ```C
