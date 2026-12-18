@@ -115,7 +115,41 @@ Ensuite, nous ajoutons une condition dans le ```main()```. Si la fonction ```han
 ### ctrl+d
 Si le raccourci ```<ctrl>+d``` est exécuté, cette commande envoie ```EndOfFile``` (EOF) donc il y n'y pas de d'octets à lire depuis le terminal. 
 ```void readCommand(buffer, BUFFER_SIZE)``` renvoie alors ```NO_STRING_EOF``` qui est ```0```, alors nous quittons le shell.
-<code>
+
+int main(int argc, char *argv[]) {
+    char buffer[BUFFER_SIZE];
+    ssize_t bytes_read;
+
+```C
+    // Display welcome message and exit prompt
+    writeMessageTerminal(WELCOME_MSG);
+    writeMessageTerminal(EXIT_PROMPT);
+    
+
+    while (1){
+        //Display prompt
+        writeMessageTerminal(PROMPT);
+        
+        //Has a steady terminal
+        bytes_read = readCommand(buffer, BUFFER_SIZE);
+        
+        //exit of the shell is 'exit' command 
+        if (handleCommand(buffer) == STOP_SHELL) {
+            break;
+        }
+        
+
+        // Ctrl+D sends EOF
+        if (bytes_read == NO_STRING_EOF) {
+            writeMessageTerminal(BYE_MSG);
+            break;
+        }
+        
+    }
+    exit(EXIT_SUCCESS);
+
+}
+```
 ![restult_ctrl+d](Rapport-TP/figure/q3resultatCtrlD.png)
 
 ### Q.4 Affichage de code de retour(ou du signal) de la commande précédente dans le prompt.
