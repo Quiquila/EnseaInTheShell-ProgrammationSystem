@@ -96,7 +96,7 @@ Nous procédons par un disjonction de cas de ces comparaisons de chaînes de car
 Dans le main, la fonction ```handleCommand()``` est appelée en prenant le buffer du ```main()``` comme argument.
 Les commandes s'éxécutent correctement.
 
-*image résultat Q2*
+![restultq2](Rapport-TP/figure/q2resultat.png)
 
 
 ### Q.3 Gestion de la sortie avec la commande "exit" ou un <ctrl>+d
@@ -109,12 +109,14 @@ en suivant le même procédé pour la commande ```fortune```.
 Cette fois ci, la valeur de retour est ```STOP_SHELL``` quittant ainsi le shell.
 
 Ensuite, nous ajoutons une condition dans le ```main()```. Si la fonction ```handleCommand()``` renvoie ```STOP_SHELL```, nous sortons du terminal.
+![restult_exit](Rapport-TP/figure/q3resultatExit.png)
+
 
 ### <ctrl>+d
 Si le raccourci ```<ctrl>+d``` est exécuté, cette commande envoie ```EndOfFile``` (EOF) donc il y n'y pas de d'octets à lire depuis le terminal. 
 ```void readCommand(buffer, BUFFER_SIZE)``` renvoie alors ```NO_STRING_EOF``` qui est ```0```, alors nous quittons le shell.
 <code>
-<resultats terminal>
+![restult_ctrl+d](Rapport-TP/figure/q3resultatCtrlD.png)
 
 ### Q.4 Affichange de code de retour(ou du signal) de la commande précédente dans le prompt.
 ![Sujet de la question 4](Rapport-TP/figure/q4	sujet.png)
