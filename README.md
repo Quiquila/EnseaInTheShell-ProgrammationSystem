@@ -9,7 +9,7 @@ Dans le cadre du TP de programmation système à l'ENSEA (Ensea in the Shell), l
 
 
 Nous implémentons une fonction ```void writeMessageTerminal(const char *message)``` qui prend une chaîne de caractères constantes,
-généralement définit par une macro et qui est ensuite affichée dans le shell graĉe à la fonction ```write``` de la librarie ```unistd.h```.
+généralement définie par une macro et qui est ensuite affichée dans le shell graĉe à la fonction ```write``` de la librarie ```unistd.h```.
 Les macros associées sont les suivantes. 
 ```C
 #include <string.h>
