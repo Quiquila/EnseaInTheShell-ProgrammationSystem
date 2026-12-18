@@ -89,6 +89,27 @@ donnant le nombre de secondes écoulées entre le 1er janvier 1970 à 00:00:00 U
 (année, mois, jour du mois, jour de la semaine, heure, minute, seconde)
 - Puis on l'affiche dans le terminal grâce à la fonction ```strftime()``` selon le format défini par la macro ```TIME_FORMAT```.
 
+```C
+void writeCurrentDateTime() {
+    time_t now = time(NULL);
+    struct tm local_tm;
+    char time_buf[TIME_BUF_SIZE];
+
+    //test of time() function
+    if (now == (time_t)-1) {
+        return;
+    }
+    //Timestamp converses to tm struct
+    if (localtime_r(&now, &local_tm) == NULL) {
+        return;
+    }
+
+    //Converses to pratical reading stringcd
+    if (strftime(time_buf, TIME_BUF_SIZE, TIME_FORMAT, &local_tm) > 0) {
+        writeMessageTerminal(time_buf);
+    }
+}
+```
 En définitive, les 2 commandes sont regroupés dans la fonction ```int handleCommand(const char *command)``` qui renvoie un entier indiquant le statut du terminal.
 - ```CONTINUE_SHELL``` : le terminal continue de tourner (qui est la valeur par défaut)
 - ```STOP_SHELL``` : le terminal s'arrête (cf Q.3)
@@ -96,6 +117,24 @@ Nous procédons par un disjonction de cas de ces comparaisons de chaînes de car
 
 Dans le main, la fonction ```handleCommand()``` est appelée en prenant le buffer du ```main()``` comme argument.
 Les commandes s'éxécutent correctement.
+```C
+int handleCommand(const char *command) {
+    //if enter input
+    //if (strnlen(command, BUFFER_SIZE) == 0) {  works too
+    if (strncmp(command,"", BUFFER_SIZE) == 0) {
+        writeCurrentDateTime();
+        return CONTINUE_SHELL;
+    }
+
+   // if 'fortune' input
+    if (strncmp(command, FORTUNE_CMD, BUFFER_SIZE) == 0) {
+        writeMessageTerminal(FORTUNE_MSG);
+        return CONTINUE_SHELL;
+    }
+
+    return  CONTINUE_SHELL;
+}
+```
 
 ![restultq2](Rapport-TP/figure/q2resultat.png)
 
@@ -116,12 +155,12 @@ Ensuite, nous ajoutons une condition dans le ```main()```. Si la fonction ```han
 ### ctrl+d
 Si le raccourci ```<ctrl>+d``` est exécuté, cette commande envoie ```EndOfFile``` (EOF) donc il y n'y pas de d'octets à lire depuis le terminal. 
 ```void readCommand(buffer, BUFFER_SIZE)``` renvoie alors ```NO_STRING_EOF``` qui est ```0```, alors nous quittons le shell.
-
+```C
 int main(int argc, char *argv[]) {
     char buffer[BUFFER_SIZE];
     ssize_t bytes_read;
 
-```C
+
     // Display welcome message and exit prompt
     writeMessageTerminal(WELCOME_MSG);
     writeMessageTerminal(EXIT_PROMPT);
@@ -186,6 +225,25 @@ Ensuite nous analysons le statuts du signal ou du code grâce à la fonction ```
 	• ```WIFEXITED(status)```:  vérifie si le fils s'est terminé normalement. Il donne le code de retour pour afficher ```[exit:X]```.
 	• ```WIFSIGNALED(status)```: vérifie si le fils a été tué par un signal. Il donne le numéro du signal pour afficher ```[sign:Y]```.
 X et Y sont écris avec la fonction ```void writeUInt(int number)``` qui affiche des entiers dans le terminal.
+```C
+void writeChildTermination(int status) {
+    //code return
+    //Cjeck if child process correctly executes
+    if (WIFEXITED(status)) {
+        writeMessageTerminal(EXIT_MSG_START);
+        writeUInt(WEXITSTATUS(status));
+        writeMessageTerminal(STATUS_MSG_END);
+
+        //Signal return
+        // Check if child process was killed by a signal
+    } else if (WIFSIGNALED(status)) {
+        writeMessageTerminal(SIGN_MSG_START);
+        writeUInt(WTERMSIG(status));
+        writeMessageTerminal(STATUS_MSG_END);
+    }
+}
+
+```
 
 Enfin, dans le main, on modifie le prompt.
 Il est décomposé en deux macros :
@@ -197,6 +255,47 @@ En outre, nous initialisons trois variables permettent de mémoriser l'état de 
 • ```is_internal_cmd``` : indique si la commande précédente était une commande interne (```fortune``` ou ```<enter>```). Le prompt affiche par défaut ```[exit:0]```.
 • ```has_previous_cmd``` : initialisé à 0 avant la première saisie pour afficher un prompt simple (enseash % ), puis  il passe à 1 dès qu'une première commande a été exécuté.
 Dans la boucle ```while()```, nous adaptons notre affichage avec la mise à jour de la fonction ```handleCommand()```.
+
+```C
+int main(int argc, char *argv[]) {
+    char buffer[BUFFER_SIZE];
+    ssize_t bytes_read;
+
+    //previous command info
+    int last_status = 0;
+    int has_previous_cmd = 0;
+    int is_internal_cmd = 0;
+
+    // Display welcome message and exit prompt
+    writeMessageTerminal(WELCOME_MSG);
+    writeMessageTerminal(EXIT_PROMPT);
+    
+
+    while (1){
+        //Display prompt updated with status
+        writePrompt(has_previous_cmd, is_internal_cmd, last_status);
+        
+        //Have a steady terminal
+        bytes_read = readCommand(buffer, BUFFER_SIZE);
+        
+        // Ctrl+D sends EOF (0) or read fails (< 0)
+        if (bytes_read == 0) {
+            writeMessageTerminal(BYE_MSG);
+            writeMessageTerminal(RETURN_CODE_SUCCESS_MSG);
+            break;
+        }
+
+        //execute commands and saves the status for the next prompt
+        if (handleCommand(buffer, &last_status, &is_internal_cmd) == STOP_SHELL) {
+            break;
+        }
+        has_previous_cmd = 1;
+        
+    }
+    exit (EXIT_SUCCESS);
+
+}
+```
 
 ## Conclusion
 À l'issue de ce travail, le micro-shell est fonctionnel jusqu'à la question 4. Les fonctionnalités suivantes ont été mises en place étape par étape :
