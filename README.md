@@ -68,6 +68,7 @@ b) Exécution d’une commande simple (sans argument),
 c) Retour au prompt enseash % et attente de la commande suivante.
 
 ![Sujet de la question 2](Rapport-TP/figure/q2sujet.png)
+
 L'objectif de cette question est d'implémenter nos deux premières commandes:
 - ```fortune``` renvoyant un message dans le terminal.
 - ```<enter>``` renvoyant la date, l'heure ainsi que le fuseau horaire de la machine.
@@ -110,7 +111,7 @@ void writeCurrentDateTime() {
     }
 }
 ```
-En définitive, les 2 commandes sont regroupés dans la fonction ```int handleCommand(const char *command)``` qui renvoie un entier indiquant le statut du terminal.
+En définitive, les 2 commandes sont regroupées dans la fonction ```int handleCommand(const char *command)``` qui renvoie un entier indiquant le statut du terminal.
 - ```CONTINUE_SHELL``` : le terminal continue de tourner (qui est la valeur par défaut)
 - ```STOP_SHELL``` : le terminal s'arrête (cf Q.3)
 Nous procédons par un disjonction de cas de ces comparaisons de chaînes de caractères.
@@ -141,6 +142,7 @@ int handleCommand(const char *command) {
 
 ### Q.3 Gestion de la sortie avec la commande "exit" ou un <ctrl>+d
 ![Sujet de la question 3](Rapport-TP/figure/q3sujet.png)
+
 Maintenant, nous voulons quitter le shell de deux manières _mis à part ```<ctrl>+c``` qui renvoie un signal d'intérruption au processus en cours d’exécution pour l’arrêter._
 
 ### Commande ```exit```
