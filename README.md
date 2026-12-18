@@ -66,7 +66,7 @@ a) Lecture de la commande saisie,
 b) Exécution d’une commande simple (sans argument),
 c) Retour au prompt enseash % et attente de la commande suivante.
 
-*image q2*
+![Sujet de la question 2](Rapport-TP/figure/q2sujet.png)
 L'objectif de cette question est d'implémenter nos deux premières commandes:
 - ```fortune``` renvoyant un message dans le terminal.
 - ```<enter>``` renvoyant la date, l'heure ainsi que le fuseau horaire de la machine.
@@ -100,7 +100,7 @@ Les commandes s'éxécutent correctement.
 
 
 ### Q.3 Gestion de la sortie avec la commande "exit" ou un <ctrl>+d
-*imageQ3*
+![Sujet de la question 3](Rapport-TP/figure/q3sujet.png)
 Maintenant, nous voulons quitter le shell de deux manières _mis à part ```<ctrl>+c``` qui renvoie un signal d'intérruption au processus en cours d’exécution pour l’arrêter._
 
 ### Commande ```exit```
@@ -117,7 +117,7 @@ Si le raccourci ```<ctrl>+d``` est exécuté, cette commande envoie ```EndOfFile
 <resultats terminal>
 
 ### Q.4 Affichange de code de retour(ou du signal) de la commande précédente dans le prompt.
-*imageQ4*
+![Sujet de la question 4](Rapport-TP/figure/q4	sujet.png)
 
 L'objectif de cette question est d'afficher dans le prompt suivant la manière dont la commande précédente s'est terminée :
 son code de retour ```([exit:X])``` en cas d'arrêt normal, ou le numéro du signal ```([sign:Y])``` si elle a été interrompue.
