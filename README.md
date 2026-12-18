@@ -123,10 +123,10 @@ En définitive, les 2 commandes sont regroupées dans la fonction ```int handleC
 - ```CONTINUE_SHELL``` : le terminal continue de tourner (qui est la valeur par défaut)
 - ```STOP_SHELL``` : le terminal s'arrête (cf Q.3)
   
-Nous procédons par un disjonction de cas de ces comparaisons de chaînes de caractères.
+Nous procédons par une disjonction de cas de ces comparaisons de chaînes de caractères.
 
 Dans le main, la fonction ```handleCommand()``` est appelée en prenant le buffer du ```main()``` comme argument.
-Les commandes s'éxécutent correctement.
+
 ```C
 int handleCommand(const char *command) {
     //if enter input
@@ -145,14 +145,15 @@ int handleCommand(const char *command) {
     return  CONTINUE_SHELL;
 }
 ```
+Les commandes s'éxécutent correctement.
 
 ![restultq2](Rapport-TP/figure/q2resultat.png)
 
 
-### Q.3 Gestion de la sortie avec la commande "exit" ou un <ctrl>+d
+### Q.3 Gestion de la sortie avec la commande "exit" ou un ```<ctrl>+d```
 ![Sujet de la question 3](Rapport-TP/figure/q3sujet.png)
 
-Maintenant, nous voulons quitter le shell de deux manières _mis à part ```<ctrl>+c``` qui renvoie un signal d'interruption au processus en cours d’exécution pour l’arrêter._
+Maintenant, nous voulons quitter le shell de deux manières _en supplément du raccourci ```<ctrl>+c``` qui renvoie un signal d'interruption au processus en cours d’exécution pour l’arrêter._
 
 ### Commande ```exit```
 D'une part, nous ajoutons une condition dans la fonction ```handleCommand()```
@@ -164,8 +165,8 @@ Ensuite, nous ajoutons une condition dans le ```main()```. Si la fonction ```han
 
 
 ### ctrl+d
-Si le raccourci ```<ctrl>+d``` est exécuté, cette commande envoie ```EndOfFile``` (EOF) donc il y n'y pas d'octets à lire depuis le terminal. 
-```void readCommand(buffer, BUFFER_SIZE)``` renvoie alors ```NO_STRING_EOF``` qui est ```0```, alors nous quittons le shell.
+D'autre part, le raccourci ```<ctrl>+d``` est exécuté, cette commande envoie ```EndOfFile``` (EOF) donc il y n'y pas d'octets à lire depuis le terminal. 
+```void readCommand(buffer, BUFFER_SIZE)``` renvoie alors ```NO_STRING_EOF``` qui est ```0```, nous quittons ainsi le shell.
 ```C
 int main(int argc, char *argv[]) {
     char buffer[BUFFER_SIZE];
@@ -258,12 +259,12 @@ void writeChildTermination(int status) {
 ```
 
 Enfin, dans le main, nous modifions le prompt.
-Il est décomposé de deux macros :
+Il est maintenant décomposé de deux macros :
 - ```#define PROMPT_START "enseash "```
 - ```#define PROMPT_END "% "```
 
 En outre, nous initialisons trois variables permettent de mémoriser l'état de la commande précédente : 
--```last_status``` : le statut renvoyé par wait() dans handleCommand() puis dans executeExternalCommand().
+-```last_status``` : le statut renvoyé par ```wait()``` dans ```handleCommand()``` puis dans ```executeExternalCommand()```.
 - ```is_internal_cmd``` : indique si la commande précédente était une commande interne (```fortune``` ou ```<enter>```). Le prompt affiche par défaut ```[exit:0]```.
 - ```has_previous_cmd``` : initialisé à 0 avant la première saisie pour afficher un prompt simple (enseash % ), puis  il passe à 1 dès qu'une première commande a été exécuté.
 Dans la boucle ```while()```, nous adaptons notre affichage avec la mise à jour de la fonction ```handleCommand()```.
@@ -308,10 +309,11 @@ int main(int argc, char *argv[]) {
 
 }
 ```
+![Résultat de la question 4](Rapport-TP/figure/q4resultat.png)
 
 ## Conclusion
 À l'issue de ce travail, le micro-shell est fonctionnel jusqu'à la question 4. Les fonctionnalités suivantes ont été mises en place étape par étape :
-- Affichage du message d'accueil et du prompt interactif (mainq1.c)
-- Lecture et exécution de commandes simples avec retour au prompt, dont la gestion de la touche <entrée> (affichage de la date et de l'heure) et de fortune (mainq2.c)
-- Sortie du shell avec la commande exit ou le raccourci <Ctrl>+d (mainq3.c)
+- Affichage du message d'accueil et du prompt interactif (mainq1.c).
+- Lecture et exécution de commandes simples avec retour au prompt, dont la gestion de la touche <entrée> (affichage de la date et de l'heure) et de fortune (mainq2.c).
+- Sortie du shell avec la commande exit ou le raccourci <Ctrl>+d (mainq3.c).
 - Exécution de commandes externes via fork(), execlp() et wait(), puis affichage du code de retour ([exit:...]) ou du signal de terminaison ([sign:...]) dans le prompt suivant (mainq4.c).
