@@ -9,19 +9,16 @@
 // Buffer size
 #define BUFFER_SIZE 128
 
-//Shell constants
+//Shell status
 #define CONTINUE_SHELL 1
 #define STOP_SHELL 0
-
-//Erro constants 
-#define READ_ERROR -1
-#define FORK_ERROR -1
-#define CHILD_PID 0
-#define EXIT_SUCCESS 0
 
 // Time constant for 'enter' command
 #define TIME_BUF_SIZE 128
 #define TIME_FORMAT "%a %b %d %H:%M:%S %Z\n"
+
+//EOF for ctrl+d
+#define NO_STRING_EOF 0
 
 // ===Shell messages and prompt components===
 //Welcome
@@ -33,16 +30,12 @@
 #define BYE_MSG "Bye bye...\n"
 #define EXIT_CMD "exit"
 
-//Fork failed
-#define ERR_CMD_MSG "Command not found\n"
-#define ERR_FORK_MSG "Fork failed\n"
-
 //Fortune
 #define FORTUNE_CMD "fortune"
 #define FORTUNE_MSG "Today is what happened to yesterday.\n"
 
 
-/*Writes a message in the terminal
+/*Write a message in the terminal
 input : 
     const char*, the message
 */
@@ -50,7 +43,7 @@ void writeMessageTerminal(const char *message) {
     write(STDOUT_FILENO, message, strnlen(message, BUFFER_SIZE));
 }
 
-/*Reads user command input 
+/*Read user command input 
 inputs  : 
     char*, buffer storing shell input
     size_t, buffer size 
@@ -72,21 +65,9 @@ ssize_t readCommand(char *buffer, size_t max_size) {
     return bytes_read;
 }
 
-/*Fortune command
-inputs  : 
-    char*, buffer storing shell input
-    int, buffer size 
-return : 
-    void
-*/
-void writeFortuneCommad(char* buffer, int bufferSize){
-    if (strncmp(buffer, FORTUNE_CMD, bufferSize) == 0) {
-            writeMessageTerminal(FORTUNE_CMD);
-            
-        }
-}
 
-/*Displays day, date, and timezone on an empty command
+
+/*Display day, date, and timezone on an empty command
 inputs  : 
    void
 return : 
@@ -112,22 +93,7 @@ void writeCurrentDateTime() {
     }
 }
 
-// Forks a child process to execute a simple command without arguments 
-void executeCommand(const char *command) {
-    pid_t pid = fork();
-
-    if (pid == FORK_ERROR) {
-        writeMessageTerminal(ERR_FORK_MSG);
-    } else if (pid == CHILD_PID) {
-        execlp(command, command, (char *)NULL);
-        writeMessageTerminal(ERR_CMD_MSG);
-        exit(EXIT_FAILURE);
-    } else {
-        wait(NULL);
-    }
-}
-
-/*Execution of commands
+/*Print command message
 inputs  : 
    const char*, command input
 return : 
@@ -135,26 +101,24 @@ return :
     
 */
 int handleCommand(const char *command) {
-    //if enter input
+    // <enter> input
     if (strnlen(command, BUFFER_SIZE) == 0) {
         writeCurrentDateTime();
         return CONTINUE_SHELL;
     }
 
-    // if 'exit' input
-    if (strncmp(command, EXIT_CMD, BUFFER_SIZE) == 0) {
-        writeMessageTerminal(BYE_MSG);
-        return STOP_SHELL;
-    }
-
-   // if 'fortune' input
+   // "fortune" input
     if (strncmp(command, FORTUNE_CMD, BUFFER_SIZE) == 0) {
         writeMessageTerminal(FORTUNE_MSG);
         return CONTINUE_SHELL;
     }
 
-    // Otherwise, execute external Linux command  
-    executeCommand(command);
+    // "exit" input
+    if (strncmp(command, EXIT_CMD, BUFFER_SIZE) == 0) {
+        writeMessageTerminal(BYE_MSG);
+        return STOP_SHELL;
+    }
+    
     return CONTINUE_SHELL;
 }
 
@@ -176,23 +140,19 @@ int main(int argc, char *argv[]) {
         //Has a steady terminal
         bytes_read = readCommand(buffer, BUFFER_SIZE);
         
-        // Ctrl+D sends EOF (0) or read fails (< 0)
-        if (bytes_read == 0) {
-            writeMessageTerminal(BYE_MSG);
-            break;
-        }
-        if (bytes_read < 0) {
-            break;
-        }
-
         //exit of the shell is 'exit' command 
         if (handleCommand(buffer) == STOP_SHELL) {
             break;
         }
         
 
+        // Ctrl+D sends EOF
+        if (bytes_read == NO_STRING_EOF) {
+            writeMessageTerminal(BYE_MSG);
+            break;
+        }
         
     }
-    return (EXIT_SUCCESS);
+    exit(EXIT_SUCCESS);
 
 }

@@ -9,7 +9,7 @@
 // Buffer size
 #define BUFFER_SIZE 128
 
-//Shell constants
+//Shell status
 #define CONTINUE_SHELL 1
 #define STOP_SHELL 0
 
@@ -29,7 +29,8 @@
 
 // ===Shell messages and prompt components===
 //Welcome
-#define PROMPT "enseash % "
+#define PROMPT_START "enseash "
+#define PROMPT_END "% "
 #define WELCOME_MSG "Bienvenue dans le Shell ENSEA\n"
 #define EXIT_PROMPT "Pour quitter, tapez 'exit'\n"
 
@@ -48,14 +49,15 @@
 #define FORTUNE_MSG "Today is what happened to yesterday.\n"
 
 
-#define RETURN_CODE_SUCCESS_MSG "[exit:0]\n"
-// Status messages for external commands
+
+// Status messages for prompts
+#define RETURN_CODE_SUCCESS_MSG "[exit:0]"
 #define EXIT_MSG_START "[exit:"
 #define SIGN_MSG_START "[sign:"
 #define STATUS_MSG_END "]\n"
 
 
-/*Writes a message in the terminal
+/*Write a message in the terminal
 input : 
     const char*, the message
 */
@@ -63,7 +65,7 @@ void writeMessageTerminal(const char *message) {
     write(STDOUT_FILENO, message, strnlen(message, BUFFER_SIZE));
 }
 
-/*Reads user command input 
+/*Read user command input 
 inputs  : 
     char*, buffer storing shell input
     size_t, buffer size 
@@ -85,21 +87,7 @@ ssize_t readCommand(char *buffer, size_t max_size) {
     return bytes_read;
 }
 
-/*Fortune command
-inputs  : 
-    char*, buffer storing shell input
-    int, buffer size 
-return : 
-    void
-*/
-void writeFortuneCommad(char* buffer, int bufferSize){
-    if (strncmp(buffer, FORTUNE_CMD, bufferSize) == 0) {
-            writeMessageTerminal(FORTUNE_CMD);
-            
-        }
-}
-
-/*Displays day, date, and timezone on an empty command
+/*Display day, date, and timezone on an empty command
 inputs  : 
    void
 return : 
@@ -126,13 +114,13 @@ void writeCurrentDateTime() {
 }
 
 
-/* Writes a positive integer in terminal
+/* Write a positive integer in terminal
 input : 
     int, number to write
 return: 
     void
 */
-void writeUInt( int number) {
+void writeUInt(int number) {
     char digit;
 
     if (number >= DECIMAL_BASE) {
@@ -142,17 +130,22 @@ void writeUInt( int number) {
     write(STDOUT_FILENO, &digit, sizeof(digit));
 }
 
-/* Displays child exit code or terminating signal
+/* Analyse status to write the return code/signal
 input : 
-    int, number to write
+    int, status to analyse
 return: 
     void
 */
 void writeChildTermination(int status) {
+    //code return
+    //Cjeck if child process correctly executes
     if (WIFEXITED(status)) {
         writeMessageTerminal(EXIT_MSG_START);
         writeUInt(WEXITSTATUS(status));
         writeMessageTerminal(STATUS_MSG_END);
+
+        //Signal return
+        // Check if child process was killed by a signal
     } else if (WIFSIGNALED(status)) {
         writeMessageTerminal(SIGN_MSG_START);
         writeUInt(WTERMSIG(status));
@@ -160,53 +153,71 @@ void writeChildTermination(int status) {
     }
 }
 
-/* Executes linux command with fork
+/* Display prompt with the status of the previous command and check i
 input : 
-    const char*, linux command
+    int, check if it needs to display a status
+    int, check if it is an internal command
+    int, status of the child process
+
+return: 
+    void
+*/
+void writePrompt(int has_previous_cmd, int is_internal_cmd, int last_status) {
+    writeMessageTerminal(PROMPT_START);
+
+    if (has_previous_cmd) {
+        if (is_internal_cmd) {
+            writeMessageTerminal(RETURN_CODE_SUCCESS_MSG);
+        } else {
+            writeChildTermination(last_status);
+        }
+    }
+
+    writeMessageTerminal(PROMPT_END);
+}
+
+/* Execute command and update the status
+input : 
+    const char*, command
+    int*, status of the command
 return: 
     void
 */ 
-void executeExternalCommand(const char *command) {
+void executeExternalCommand(const char *command, int *status) {
     pid_t pid = fork();
-    int status;
 
-    //Cloning process failed
     if (pid == FORK_ERROR) {
         writeMessageTerminal(ERR_FORK_MSG);
-    } 
-    //Cloning process succeeded
-    else if (pid == CHILD_PID) {
+    } else if (pid == CHILD_PID) {
         execlp(command, command, (char *)NULL);
-        //writes error command message if execlp did not succeed k
         writeMessageTerminal(ERR_CMD_MSG);
         exit(EXIT_FAILURE);
-    } else {
-        if (wait(&status) != READ_ERROR) {
-            writeChildTermination(status);
-        }
+    } // Value stored in main variable
+        else {
+        wait(status); 
     }
 }
 
 //
-/*Printing command message
+/*Print command message
 inputs  : 
    const char*, command input
 return : 
     int, Shell constants
     
 */
-int handleCommand(const char *command) {
+int handleCommand(const char *command, int *status, int *is_internal_cmd) {
     //if enter input
     if (strnlen(command, BUFFER_SIZE) == 0) {
         writeCurrentDateTime();
-        writeMessageTerminal(RETURN_CODE_SUCCESS_MSG);
+        *is_internal_cmd = 1;
         return CONTINUE_SHELL;
     }
 
    // if 'fortune' input
     if (strncmp(command, FORTUNE_CMD, BUFFER_SIZE) == 0) {
         writeMessageTerminal(FORTUNE_MSG);
-        writeMessageTerminal(RETURN_CODE_SUCCESS_MSG);
+        *is_internal_cmd = 1;
         return CONTINUE_SHELL;
     }
 
@@ -217,18 +228,20 @@ int handleCommand(const char *command) {
         return STOP_SHELL;
     }
 
-    // Otherwise, execute external Linux command  
-    executeExternalCommand(command);
-    //writeMessageTerminal(RETURN_CODE_SUCCESS_MSG);
+    // Otherwise, execute external Linux command 
+    *is_internal_cmd = 0;
+    executeExternalCommand(command, status);
     return CONTINUE_SHELL;
-
-
 }
 
 int main(int argc, char *argv[]) {
     char buffer[BUFFER_SIZE];
     ssize_t bytes_read;
 
+    //previous command info
+    int last_status = 0;
+    int has_previous_cmd = 0;
+    int is_internal_cmd = 0;
 
     // Display welcome message and exit prompt
     writeMessageTerminal(WELCOME_MSG);
@@ -236,10 +249,10 @@ int main(int argc, char *argv[]) {
     
 
     while (1){
-        //Display prompt
-        writeMessageTerminal(PROMPT);
+        //Display prompt updated with status
+        writePrompt(has_previous_cmd, is_internal_cmd, last_status);
         
-        //Has a steady terminal
+        //Have a steady terminal
         bytes_read = readCommand(buffer, BUFFER_SIZE);
         
         // Ctrl+D sends EOF (0) or read fails (< 0)
@@ -248,16 +261,14 @@ int main(int argc, char *argv[]) {
             writeMessageTerminal(RETURN_CODE_SUCCESS_MSG);
             break;
         }
-        if (bytes_read < 0) {
-            break;
-        }
 
-        //exit of the shell is 'exit' command 
-        if (handleCommand(buffer) == STOP_SHELL) {
+        //execute commands and saves the status for the next prompt
+        if (handleCommand(buffer, &last_status, &is_internal_cmd) == STOP_SHELL) {
             break;
         }
+        has_previous_cmd = 1;
         
     }
-    return (EXIT_SUCCESS);
+    exit (EXIT_SUCCESS);
 
 }
