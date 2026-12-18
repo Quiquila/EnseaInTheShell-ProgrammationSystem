@@ -245,8 +245,8 @@ void writeChildTermination(int status) {
 
 ```
 
-Enfin, dans le main, on modifie le prompt.
-Il est décomposé en deux macros :
+Enfin, dans le main, nous modifions le prompt.
+Il est décomposé de deux macros :
 - ```#define PROMPT_START "enseash "```
 - ```#define PROMPT_END "% "```
 
