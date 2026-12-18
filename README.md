@@ -161,7 +161,7 @@ Ensuite, nous ajoutons une condition dans le ```main()```. Si la fonction ```han
 
 
 ### ctrl+d
-Si le raccourci ```<ctrl>+d``` est exécuté, cette commande envoie ```EndOfFile``` (EOF) donc il y n'y pas de d'octets à lire depuis le terminal. 
+Si le raccourci ```<ctrl>+d``` est exécuté, cette commande envoie ```EndOfFile``` (EOF) donc il y n'y pas d'octets à lire depuis le terminal. 
 ```void readCommand(buffer, BUFFER_SIZE)``` renvoie alors ```NO_STRING_EOF``` qui est ```0```, alors nous quittons le shell.
 ```C
 int main(int argc, char *argv[]) {
@@ -230,7 +230,9 @@ void executeExternalCommand(const char *command, int *status) {
 ```
 
 Ensuite nous analysons le statuts du signal ou du code grâce à la fonction ```void writeChildTermination(int status)``` qui analyse le statuts du processus fils à l'aide les macros POSIX de ```sys/wait.h``` tels que :
+
 	• ```WIFEXITED(status)```:  vérifie si le fils s'est terminé normalement. Il donne le code de retour pour afficher ```[exit:X]```.
+	
 	• ```WIFSIGNALED(status)```: vérifie si le fils a été tué par un signal. Il donne le numéro du signal pour afficher ```[sign:Y]```.
 X et Y sont écris avec la fonction ```void writeUInt(int number)``` qui affiche des entiers dans le terminal.
 ```C
